@@ -13,13 +13,15 @@ def _database_url() -> str:
     if explicit_url:
         return explicit_url
 
-    user = os.getenv("MYSQL_USER", "root")
-    password = quote_plus(os.getenv("MYSQL_PASSWORD", ""))
-    host = os.getenv("MYSQL_HOST", "localhost")
-    port = os.getenv("MYSQL_PORT", "3306")
-    database = os.getenv("MYSQL_DATABASE", "job_assistant")
+    if os.getenv("MYSQL_USER") or os.getenv("MYSQL_DATABASE") or os.getenv("MYSQL_HOST"):
+        user = os.getenv("MYSQL_USER", "root")
+        password = quote_plus(os.getenv("MYSQL_PASSWORD", ""))
+        host = os.getenv("MYSQL_HOST", "localhost")
+        port = os.getenv("MYSQL_PORT", "3306")
+        database = os.getenv("MYSQL_DATABASE", "job_assistant")
+        return f"mysql+pymysql://{user}:{password}@{host}:{port}/{database}"
 
-    return f"mysql+pymysql://{user}:{password}@{host}:{port}/{database}"
+    return "sqlite:///./job_assistant.db"
 
 
 engine = create_engine(_database_url(), pool_pre_ping=True)
